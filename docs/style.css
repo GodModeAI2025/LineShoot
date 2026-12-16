@@ -160,3 +160,28 @@ input {accent-color:var(--aqua)}
   #home {font-size:13px;margin-top:1.75vh}
   #chapters {margin:0 0 2vh;font-size:12px}
 }
+#playChoices {display:flex;align-items:stretch;gap:clamp(38px,4.2vw,90px);white-space:nowrap}
+#duelButton {display:flex;align-items:center;gap:.45em;font:italic clamp(18px,min(2vw,3.55vh),40px)/1 var(--heavy);text-transform:uppercase;letter-spacing:.025em;transform:skew(-10deg);color:var(--ice);background:#150a28e6;border:2px solid #fff4ea;padding:.52em .96em;box-shadow:0 .16em #fd2974}
+#duelButton svg {width:1.04em;color:var(--pink)}
+#duelButton:hover {background:#7d1347;transform:skew(-10deg) translateY(-3px)}
+#lobby {width:min(92vw,510px);max-height:92dvh;background:linear-gradient(130deg,#241337,#0f0b22 80%);padding:clamp(20px,4vw,36px);color:var(--ice);border:1px solid #935279;border-top:4px solid var(--aqua);border-radius:8px;box-shadow:0 25px 100px #07021fc9;font-size:16px}
+#lobby::backdrop {background:#090419b5;backdrop-filter:blur(6px)}
+#lobby h2 {font-size:clamp(38px,6vh,60px);margin:.23em 0}
+#lobby p {font:500 16px/1.48 Arial,sans-serif;margin:16px 0 20px}
+#lobby small {display:block;color:#d4c6df;line-height:1.5;margin:17px 0}
+.codeLabel {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:17px 0 7px;font-size:14px;font-weight:700}
+.codeLabel a,.codeLabel button {font:inherit;font-weight:500;color:var(--aqua);padding:0;background:none;text-decoration:underline;text-underline-offset:3px}
+#chooseRole,.codeRow {display:flex;gap:10px}
+#createPair,#joinPair,#copyCode,#pairAction {padding:14px 15px;border-radius:4px;font-weight:bold;background:var(--aqua);color:#110921}
+#joinPair {background:transparent;color:var(--ice);border:2px solid var(--pink)}
+#lobby button:hover {filter:brightness(.85)}
+#chooseRole button {flex:1}
+#lobby input,#lobby textarea {display:block;min-width:0;width:100%;padding:12px;background:#0c091c;color:var(--ice);font:16px/1.35 monospace;border:1px solid #967191;border-radius:4px;resize:none;user-select:text;word-break:break-all}
+#pairAction {width:100%;margin-top:12px}
+#pairStatus:not(:empty) {margin:14px 0;color:#ffcf77;font-size:15px;line-height:1.35}
+#backPair {color:var(--ice);text-decoration:underline;text-underline-offset:4px;background:none;padding:6px 0;font-weight:600}
+@media (max-width:740px) {
+  #playChoices {gap:32px}
+  #start {font-size:clamp(16px,4.8vw,20px);padding:.75em .83em}
+  #duelButton {font-size:clamp(15px,4.4vw,18px);padding:.5em .65em}
+}

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Hellwave · LineShoot</title>
-  <meta name="description" content="Spiele Hellwave direkt im Browser. Kämpfe dich vom Ocean Drive durch die Neon Docks bis zum Solar Temple.">
+  <meta name="description" content="Spiele Hellwave im Browser. Starte die Kampagne mit drei Levels oder fordere einen Freund zum 1 gegen 1 im selben WLAN heraus.">
   <link rel="icon" href="skull.png">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <link rel="preload" as="image" href="hellwave.png">
 </head>
 <body>
@@ -70,7 +70,10 @@
         <label for="chapter">Level</label>
         <select id="chapter" aria-label="Freigeschaltete Level"></select>
       </div>
-      <button id="start" disabled><svg viewBox="0 0 24 24"><path d="M5 2L22 12L5 22Z"/></svg><span>Lädt …</span></button>
+      <div id="playChoices">
+        <button id="start" disabled><svg viewBox="0 0 24 24"><path d="M5 2L22 12L5 22Z"/></svg><span>Lädt …</span></button>
+        <button id="duelButton" disabled><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 5l7 7-7 7M26 5l-7 7 7 7M16 3l-4 18"/></svg>1 gegen 1</button>
+      </div>
       <button id="home" hidden>Zum Hauptmenü</button>
       <div id="settings" hidden>
         <label>Steuerung <select id="mode"><option value="mouse">Mausblick</option><option value="free">Trackpad · freies Zielen</option></select></label>
@@ -94,7 +97,32 @@
       <span><kbd>Esc</kbd> Pause</span>
     </footer>
   </main>
+  <dialog id="lobby" aria-labelledby="pairTitle">
+    <div class="label">Lokales Duell · WLAN</div>
+    <h2 id="pairTitle">1 gegen 1</h2>
+    <p>Verbindet beide Geräte mit demselben WLAN. Wer zuerst drei Runden gewinnt, holt den Sieg.</p>
+    <div id="chooseRole">
+      <button id="createPair">Duell erstellen</button>
+      <button id="joinPair">Code eingeben</button>
+    </div>
+    <div id="sendCode" hidden>
+      <div class="codeLabel"><label id="myLabel" for="myCode"></label><a id="saveCode">Als Datei sichern</a></div>
+      <div class="codeRow">
+        <input id="myCode" readonly spellcheck="false">
+        <button id="copyCode">Kopieren</button>
+      </div>
+    </div>
+    <div id="enterCode" hidden>
+      <div class="codeLabel"><label id="theirLabel" for="theirCode"></label><button id="loadCode">Datei öffnen</button></div>
+      <input id="codeFile" type="file" accept=".txt,text/plain" hidden>
+      <textarea id="theirCode" rows="2" maxlength="24000" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder="HW1.…"></textarea>
+    </div>
+    <button id="pairAction" hidden></button>
+    <div id="pairStatus" role="status"></div>
+    <small>Teile die Codes nur mit deinem Mitspieler. Ohne Internet könnt ihr die Codedateien z. B. per AirDrop austauschen.</small>
+    <button id="backPair">Zurück zum Hauptmenü</button>
+  </dialog>
   <noscript>Bitte aktiviere JavaScript zum Spielen.</noscript>
-  <script type="module" src="game.js?v=3"></script>
+  <script type="module" src="game.js?v=4"></script>
 </body>
 </html>

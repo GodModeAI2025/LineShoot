@@ -3,6 +3,8 @@ import {aimPulse} from './pulse.js'
 import * as T from './three.module.min.js'
 import {levels,gate,barriers,move,visible,waypoint,distance,trace,dashTime} from './arena.js?v=2'
 import {controls} from './input.js?v=2'
+import {setupLobby} from './peer.js'
+import {Duel,rivalSize} from './duel.js'
 const $ = id=>document.getElementById(id)
 const menu = document.querySelector('main')
 const button = $('start')
@@ -52,7 +54,12 @@ const foes=[], shots=[], sparks=[], items=[]
 const hpByType={skull:3,manta:2,inferno:56}
 const clamp=T.MathUtils.clamp
 const up=new V(0,1,0), velocity=new V(), dashDir=new V()
-const input=controls(canvas,camera,()=>stop('paused'))
+let duel
+const input=controls(canvas,camera,()=>{
+  if(state!=='play') return
+  if(duel) duel.pause()
+  else stop('paused')
+})
 const aimRay=new T.Raycaster()
 const chapter=$('chapter')
 let index, level, boxes, bounds, score, startScore, hp, unlocked=0, state='menu'
@@ -125,6 +132,7 @@ function pickup(x,z,health) {
   items.push({body,aura,health})
 }
 function loadLevel(n,points) {
+  trail.visible=false
   for(const list of [foes,shots,sparks,items]) while(list.length) remove(list,list.at(-1))
   index=n
   level=levels[n]
@@ -143,6 +151,22 @@ function loadLevel(n,points) {
   $('level').textContent='Level 0'+(n+1)+' / 03'
   $('location').textContent=level.name
   canvas.setAttribute('aria-label',level.name)
+  $('boss').hidden=!duel
+  if(duel) {
+    camera.position.copy(duel.pos[duel.me])
+    camera.rotation.y=duel.me ? Math.PI : 0
+    spawn(0,0)
+    const rival=foes[0]
+    rival.body.position.copy(duel.pos[duel.other])
+    rival.aura.position.copy(rival.body.position)
+    rival.size=rivalSize
+    rival.aura.material.color.set(duel.me ? 0x09ffee : 0xff2269)
+    $('level').textContent='1 gegen 1 · WLAN'
+    $('location').textContent='Ocean Drive'
+    $('scorebox').firstElementChild.textContent='Du / Rivale'
+    $('boss').firstElementChild.textContent='Rivale'
+    return
+  }
   for(const f of level.enemies) spawn(...f)
   for(const [x,z] of level.cores) pickup(x,z,false)
   for(const [x,z] of level.health) pickup(x,z,true)
@@ -164,6 +188,13 @@ function stop(outcome) {
   $('chapters').hidden=true
   $('home').hidden=false
   $('settings').hidden=state!=='paused' || input.touch
+  if(duel) {
+    $('heading').textContent={paused:'Duell pausiert',won:'Duell gewonnen!',lost:'Duell verloren'}[state]
+    $('subtitle').textContent='Du '+duel.score[duel.me]+' – '+duel.score[duel.other]+' Rivale'
+    button.querySelector('span').textContent=state==='paused' ? 'Weiter' : 'Revanche'
+    tone(180,state==='won' ? 940 : 65,.55,.08)
+    return
+  }
   $('heading').textContent={paused:'Pause',next:'Level geschafft',won:'Küste gerettet!',lost:'Überrannt!'}[state]
   $('subtitle').textContent=level.name+'  ·  '+score+' Punkte'
   button.querySelector('span').textContent={paused:'Weiter',lost:'Level wiederholen',won:'Neues Spiel',next:'Weiter zu '+levels[index+1]?.name}[state]
@@ -171,6 +202,13 @@ function stop(outcome) {
   if (state==='lost') tone(155,30,1,.1,'sawtooth')
 }
 function showMenu() {
+  duel?.peer.close()
+  duel=null
+  $('duelButton').hidden=false
+  $('duelButton').disabled=false
+  $('home').textContent='Zum Hauptmenü'
+  $('scorebox').firstElementChild.textContent='Punkte'
+  $('boss').firstElementChild.textContent='Inferno'
   state='menu'
   menu.classList.remove('overlay')
   $('home').hidden=$('heading').hidden=$('settings').hidden=true
@@ -192,16 +230,39 @@ try {
 } catch {}
 showMenu()
 $('home').onclick=showMenu
+window.addEventListener('pagehide',()=>{
+  if(!duel) return
+  stop('paused')
+  showMenu()
+})
+setupLobby(peer=>{
+  duel=new Duel(peer,duelEvent)
+  state='paired'
+  $('duelButton').hidden=$('chapters').hidden=true
+  $('home').hidden=false
+  $('home').textContent='Duell verlassen'
+  $('subtitle').textContent='Verbunden · Wer zuerst drei Runden gewinnt, siegt.'
+  button.querySelector('span').textContent='Bereit'
+},reason=>{
+  if(state==='play') stop('paused')
+  showMenu()
+  $('subtitle').textContent=reason
+})
 button.onclick=()=>{
   if (state==='play') return
   if (window.AudioContext) {
     audio ??= new AudioContext()
     audio.resume()
   }
-  if (state==='menu') loadLevel(Number(chapter.value),0)
-  if (state==='next') loadLevel(index+1,score)
-  if (state==='lost') loadLevel(index,startScore)
-  if (state==='won') loadLevel(0,0)
+  if(duel) {
+    duel.join()
+    if(state!=='paused') loadLevel(0,0)
+  } else {
+    if (state==='menu') loadLevel(Number(chapter.value),0)
+    if (state==='next') loadLevel(index+1,score)
+    if (state==='lost') loadLevel(index,startScore)
+    if (state==='won') loadLevel(0,0)
+  }
   state='play'
   menu.hidden=true
   $('hud').hidden=false
@@ -210,6 +271,7 @@ button.onclick=()=>{
   frame(lastFrame)
 }
 window.addEventListener('keydown',e=>{
+  if($('lobby').open) return
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.target.matches?.('input,select')) return
   if (e.code==='KeyM') $('sound').click()
   if (e.code==='KeyF') $('full').click()
@@ -227,11 +289,11 @@ function burst(point,color,count) {
 function shoot({target:foe,point}) {
   hasFired=true
   kick=1
-  cooldown=.123
+  cooldown=duel ? .22 : .123
   tone(760,58,.17,.12,'triangle')
   tone(151,34,.21,.14)
   burst(point,0x4effff,foe ? 6 : 3)
-  if(!foe) return
+  if(!foe || duel) return
   if(foe.guarded) {
     reward('Schild aktiv')
     tone(680,850,.18,.04,'triangle')
@@ -250,6 +312,69 @@ function shoot({target:foe,point}) {
   tone(128,26,.42,.085,'sawtooth')
   remove(foes,foe)
 }
+
+const trail=new T.Mesh(new T.CylinderGeometry(.025,.025,1,6).rotateX(Math.PI/2),
+  new T.MeshBasicMaterial({color:0xff497a,transparent:true,depthWrite:false}))
+trail.visible=false
+scene.add(trail)
+function duelEvent(event,value) {
+  if(event==='ready' && value===duel.other && state==='paired') {
+    $('subtitle').textContent='Dein Rivale ist bereit.'
+  }
+  if(event==='pause') {
+    if(state==='paired') $('subtitle').textContent='Verbunden · Dein Rivale pausiert.'
+    stop('paused')
+  }
+  if(event==='end') stop(value===duel.me ? 'won' : 'lost')
+  if(event==='round') {
+    loadLevel(0,0)
+    reward(value===duel.me ? 'Runde gewonnen' : 'Runde verloren')
+    rewardTime=2.3
+  }
+  if(event==='shot') {
+    const from=duel.pos[duel.other]
+    trail.position.lerpVectors(from,value,.5)
+    trail.scale.z=from.distanceTo(value)
+    trail.lookAt(value)
+    trail.material.opacity=1
+    trail.visible=true
+    burst(value,0xff3d6c,4)
+    tone(370,93,.19,.05,'triangle')
+  }
+  if(event==='hit') {
+    if(value===duel.me) {
+      hurt=.36
+      tone(152,41,.26,.085,'square')
+    } else {
+      hit=.15
+      foes[0].blink=.09
+      tone(1050,450,.08,.063,'triangle')
+    }
+  }
+}
+function updateDuel(dt,now) {
+  const {me,other,score:wins,starts}=duel
+  const rival=foes[0]
+  rival.body.position.lerp(duel.pos[other],1-Math.exp(-dt*38))
+  rival.body.material.rotation=Math.sin(time*2.6)*.05
+  rival.blink-=dt
+  rival.body.material.color.setScalar(rival.blink>0 ? 2.8 : 1)
+  rival.aura.position.copy(rival.body.position)
+  rival.aura.material.opacity=.3+.1*Math.sin(time*6)
+  if(trail.visible) {
+    trail.material.opacity-=dt*7
+    trail.visible=trail.material.opacity>0
+  }
+  goal=rival.body.position
+  hp=duel.hp[me]
+  $('bossHp').style.width=duel.hp[other]+'%'
+  $('score').textContent=wins[me]+' / '+wins[other]
+  $('goal').textContent='Runde '+(1+wins[0]+wins[1])+' · 3 Siege zum Gewinn'
+  if(starts===Infinity) message('Warte auf Rivalen')
+  else if(now<starts) message(String(Math.min(3,Math.ceil((starts-now)/1000))))
+  else if(now-starts<480) message('Los!',.28)
+}
+
 function damage(amount) {
   if(hurt>0 || dash>dashTime-.21 || cleared) return
   hurt=.58
@@ -513,7 +638,7 @@ function hud(aim,dt) {
   $('hp').textContent=hp
   $('health').style.width=hp+'%'
   $('dash').style.width=(1-dash/dashTime)*100+'%'
-  $('score').textContent=String(score).padStart(6,'0')
+  if(!duel) $('score').textContent=String(score).padStart(6,'0')
   const x=(input.cursor.x+1)*innerWidth/2, y=(1-input.cursor.y)*innerHeight/2
   const reticle=$('reticle')
   reticle.style.left=x+'px'
@@ -535,7 +660,7 @@ function hud(aim,dt) {
     beam.style.width=Math.hypot(x-ax,y-ay)+'px'
     beam.style.transform='rotate('+Math.atan2(y-ay,x-ax)+'rad) scaleY('+(.3+kick)+')'
   }
-  $('hint').textContent=hasFired || time>7 || input.touch ? '' :
+  $('hint').textContent=hasFired || time>7 || input.touch || duel ? '' :
     input.free() ? 'Direkt klicken oder Leertaste drücken' : 'Linksklick oder Leertaste zum Feuern'
   if(danger.visible && distance(camera.position,danger.position)<3.54) {
     $('hint').textContent=input.touch ? 'Feuerkreis verlassen!' : 'Feuerkreis verlassen!   ⇧ Dash'
@@ -558,10 +683,11 @@ function hud(aim,dt) {
 
 function frame(now) {
   if (state!=='play') return
-  const dt=clamp((now-lastFrame)/1000,0,.05)
+  const elapsed=Math.max(0,(now-lastFrame)/1000)
+  const dt=Math.min(elapsed,.05)
   lastFrame=now
   time+=dt
-  cooldown-=dt
+  cooldown-=duel ? elapsed : dt
   dash=Math.max(0,dash-dt)
   hurt=Math.max(0,hurt-dt)
   hit-=dt
@@ -569,7 +695,9 @@ function frame(now) {
   rewardTime-=dt
   kick=Math.max(0,kick-dt*8.15)
   const dir=input.update(dt)
-  if (input.boost() && dash<=0 && !cleared) {
+  const active=!cleared && (!duel || now>=duel.starts)
+  if(!active) dir.setScalar(0)
+  if (input.boost() && dash<=0 && active) {
     dash=dashTime
     dashDir.copy(dir).normalize()
     if (!dashDir.lengthSq()) dashDir.set(0,0,-1).applyAxisAngle(up,camera.rotation.y)
@@ -579,18 +707,24 @@ function frame(now) {
   camera.zoom=T.MathUtils.damp(camera.zoom,rushing ? .87 : 1,16,dt)
   camera.updateProjectionMatrix()
   velocity.lerp(dir.multiplyScalar(7.7),1-Math.exp(-dt*21))
-  if (!cleared) move(camera.position,(rushing ? dashDir : velocity).clone().multiplyScalar(dt*(rushing ? 29 : 1)),bounds)
+  if (active) move(camera.position,(rushing ? dashDir : velocity).clone().multiplyScalar(dt*(rushing ? 29 : 1)),bounds)
   walk+=dt*velocity.length()*1.38
   camera.position.y=1.72+Math.sin(2*walk)*.005*velocity.length()
   const lateral=velocity.dot(new V(1,0,0).applyAxisAngle(up,camera.rotation.y))
   camera.rotation.z=-lateral*.0036+Math.sin(time*76)*hurt*.022
   camera.updateMatrixWorld()
+  if(duel) updateDuel(dt,now)
   aimRay.setFromCamera(input.cursor,camera)
   const aim=trace(camera.position,aimRay.ray.direction,foes,boxes)
-  if(!cleared && input.fire(cooldown<=0)) shoot(aim)
-  if(!cleared) enemies(dt)
-  if(hp<=0) return stop('lost')
-  objectives(dt)
+  const firing=active && input.fire(cooldown<=0)
+  if(firing) shoot(aim)
+  if(duel) {
+    if(active) duel.move(camera.position,firing ? aimRay.ray.direction : null)
+  } else {
+    if(!cleared) enemies(dt)
+    if(hp<=0) return stop('lost')
+    objectives(dt)
+  }
   if(state!=='play') return
   for(const p of [...sparks]) {
     p.body.position.addScaledVector(p.velocity,dt)

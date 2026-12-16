@@ -4,6 +4,85 @@ import {makePulse,aimPulse} from './docs/pulse.js'
 import assert from 'node:assert/strict'
 import {Vector3 as V} from './docs/three.module.min.js'
 import {levels,barriers,move,trace,waypoint,visible,gate} from './docs/arena.js'
+import {readCode} from './docs/peer.js'
+import {Duel} from './docs/duel.js'
+
+test('Pairing codes accept line wraps and reject mismatched sessions, media and relay candidates',()=>{
+  const id='1234567890abcdef'
+  const sdp='v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=candidate:1 1 udp 100 example.local 12345 typ host\r\n'
+  const invite='HW1.A.'+id+'.'+btoa(sdp)
+  const reply=invite.replace('.A.','.B.')
+  assert.equal(readCode(invite.replace('.A.','.A.\n'),'A').description.sdp,sdp)
+  assert.equal(readCode(reply,'B',id).description.type,'answer')
+  assert.throws(()=>readCode(reply,'B','0000000000000000'))
+  assert.throws(()=>readCode(invite,'B',id))
+  for(const extra of ['m=audio 9 RTP/AVP 0','a=candidate:2 1 udp 100 example.local 12345 typ relay']) {
+    assert.throws(()=>readCode('HW1.A.'+id+'.'+btoa(sdp+extra),'A'))
+  }
+  assert.throws(()=>readCode(invite+' '.repeat(24000),'A'))
+})
+
+test('The host orders hits, pauses, rounds and rematches for both players',()=>{
+  const queue=[]
+  const players=[0,1].map(i=>new Duel({
+    host:i===0, send:msg=>queue.push(()=>players[1-i].receive(msg))
+  },()=>{}))
+  const [host,guest]=players
+  function flush() {while(queue.length) queue.shift()()}
+  function start() {
+    host.join()
+    guest.join()
+    flush()
+    for(const p of players) {
+      assert.ok(Number.isFinite(p.starts) && p.starts>performance.now())
+      p.starts=0
+    }
+  }
+  start()
+  const fire=()=>{
+    host.lastShot[0]=-Infinity
+    host.move(new V(0,1.72,13),new V(0,0,-1))
+  }
+  host.receive(['hit',0,0])
+  host.receive(['pose',0,25,-10,[0,0,1]])
+  host.receive(['pose',0,0,-11,[0,0,2]])
+  assert.equal(host.pos[1].z,-13)
+  assert.equal(host.hp[0],100)
+  guest.move(new V(0,1.72,-12),new V(0,0,1))
+  flush()
+  assert.equal(host.pos[1].z,-12)
+  assert.deepEqual(host.hp,[80,100])
+  fire()
+  guest.pause()
+  flush()
+  for(const p of players) {
+    assert.deepEqual(p.hp,[80,80])
+    assert.equal(p.starts,Infinity)
+  }
+  start()
+  for(let round=1;round<=3;round++) {
+    for(let i=0;i<(round===1 ? 4 : 5);i++) fire()
+    if(round===1) guest.pause()
+    flush()
+    for(const p of players) {
+      assert.deepEqual(p.score,[round,0])
+      assert.equal(p.id,host.id)
+    }
+    if(round===1) start()
+    if(round===2) for(const p of players) p.starts=0
+  }
+  guest.receive(['hit',0,1])
+  assert.equal(guest.hp[1],0)
+  assert.equal(guest.starts,Infinity)
+  guest.join()
+  assert.equal(guest.pos[1].z,-13)
+  host.join()
+  flush()
+  for(const p of players) {
+    assert.deepEqual(p.hp,[100,100])
+    assert.deepEqual(p.score,[0,0])
+  }
+})
 
 test('Projected model axis passes through the reticle during free aim, movement and recoil',()=>{
   const pulse=makePulse()

@@ -6,6 +6,20 @@ Starte mit **Linksklick oder Leertaste**. Halte die Taste für Dauerfeuer gedrü
 
 [![Die erste Begegnung am Ocean Drive](gameplay.png)](https://godmodeai2025.github.io/LineShoot/)
 
+## 1 gegen 1 im WLAN
+
+Öffnet auf beiden Geräten [das Spiel](https://godmodeai2025.github.io/LineShoot/) oder dieselbe Version der Offline-Datei `LineShoot.html`. Verbindet euch mit demselben WLAN und wählt **1 gegen 1**.
+
+1. **Spieler 1** wählt **Duell erstellen** und gibt den Einladungscode weiter.
+2. **Spieler 2** wählt **Code eingeben**, fügt die Einladung ein und klickt auf **Antwort erzeugen**. Den Antwortcode gibt er an Spieler 1 zurück.
+3. **Spieler 1** fügt die Antwort ein und klickt auf **Verbinden**. Sobald beide **Bereit** gewählt haben, startet der Countdown.
+
+Die Codes enthalten die Verbindungsdaten für genau dieses Duell. Teilt sie nur miteinander und lasst beide Fenster offen. Ihr könnt die Codes kopieren oder mit **Als Datei sichern** und **Datei öffnen** austauschen, etwa per AirDrop oder USB-Stick.
+
+Wer zuerst drei Runden am Ocean Drive gewinnt, siegt. **P** pausiert für beide. Zum Weiterspielen oder für eine Revanche müssen beide zustimmen.
+
+Das Spiel verwendet einen direkten WebRTC-Datenkanal ohne Spielserver, Vermittlungsdienst, STUN oder TURN. Der einladende Browser wertet die Treffer aus. Erlaubt dem Browser den Zugriff auf das lokale Netzwerk, falls er danach fragt. Bei Verbindungsproblemen prüft, ob das WLAN direkte Verbindungen zwischen Geräten erlaubt. Erstellt danach eine neue Einladung.
+
 ## Kampagne
 
 1. **Ocean Drive** · Besiege die sechs Gegner und laufe durch das leuchtende Portal.
@@ -29,11 +43,13 @@ Weiße Punkte auf dem Radar zeigen Heilung an. Nach einer Niederlage kannst du d
 
 Auf dem Touchscreen bewegst du dich durch Ziehen auf der linken Seite. Rechts halten und ziehen zum Feuern und Zielen. Die Taste » löst den Dash aus.
 
-## Lokal spielen
+## Offline spielen
 
-Du brauchst Node.js ab Version 18 und einen Browser mit WebGL. Auf dem Mac kannst du **Hellwave starten.command** doppelklicken. Alternativ startest du im Projektordner mit `npm start` und öffnest [127.0.0.1:4177](http://127.0.0.1:4177/). Mit Strg+C beendest du den Server.
+Öffne die fertige Datei **LineShoot.html** direkt in einem aktuellen Browser mit WebGL. Sie enthält alle Spieldateien und Grafiken. Beide Geräte können damit ohne Internet und ohne Node.js spielen.
 
-Alle Spieldateien und Three.js sind enthalten. Das Spiel funktioniert offline. Die Tests laufen mit `npm test`.
+Um die Datei aus dem Quellcode zu erstellen, führe mit Node.js ab Version 18 im Projektordner `npm run offline` aus. Die Tests laufen mit `npm test`. Es müssen keine Pakete installiert werden.
+
+Für die lokale Entwicklung startet `npm start` die Website unter [127.0.0.1:4177](http://127.0.0.1:4177/). Auf dem Mac kannst du auch **Hellwave starten.command** doppelklicken. Mit Strg+C beendest du den lokalen Server.
 
 ## Technik
 
