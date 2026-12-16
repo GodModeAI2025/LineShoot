@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hellwave · LineShoot</title>
+  <meta name="description" content="Spiele Hellwave direkt im Browser. Überlebe drei Wellen am Ocean Drive und besiege Inferno.">
+  <link rel="icon" href="skull.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="hellwave.png">
+</head>
+<body>
+  <canvas id="world" aria-label="Spielarena am Ocean Drive"></canvas>
+  <div id="hud" hidden>
+    <div id="vignette"></div>
+    <div id="hit"></div>
+    <div id="hand"><img src="pulse.png" alt="" draggable="false"><div id="flash"></div></div>
+    <div id="wavebox"><div class="label">Welle</div><b id="wave">01</b><i> / 03</i>
+      <div id="remaining"><img alt="Gegner übrig" src="skull.png"><span id="left">5</span></div>
+    </div>
+    <div id="scorebox"><div class="label">Punkte</div><b id="score">000000</b></div>
+    <div id="boss" hidden><div class="label">Inferno</div><div class="bar"><div id="bossHp"></div></div></div>
+    <div id="status">
+      <div id="vital"><span>✚</span> <b id="hp">100</b></div>
+      <div class="bar"><div id="health"></div></div>
+      <div id="dashbox"><strong>»</strong> Dash <div class="bar"><div id="dash"></div></div></div>
+    </div>
+    <div id="aim"></div><div id="mark"></div>
+    <div id="direction" hidden></div>
+    <div id="notice" role="status"></div>
+    <button id="pause" class="touch" aria-label="Pause">Ⅱ</button>
+    <button id="boost" class="touch" aria-label="Dash">»</button>
+  </div>
+  <main>
+    <section>
+      <h1>
+        <svg id="logo" viewBox="-35 -14 470 292" role="img" aria-label="Hellwave">
+          <defs>
+            <linearGradient id="warm" x2="0" y2="1">
+              <stop stop-color="#fffef0"/><stop offset="1" stop-color="#ffe4ba"/>
+            </linearGradient>
+            <linearGradient id="hot" x2="0" y2="1">
+              <stop stop-color="#ffad54"/><stop offset=".48" stop-color="#ff5555"/><stop offset="1" stop-color="#ff1583"/>
+            </linearGradient>
+            <path id="hell" d="M8 0H50V41H72V0H114V113H72V71H50V113H8ZM121 0H215V27H162V42H207V68H162V85H214V113H121ZM222 0H264V84H310V113H222ZM317 0H359V84H405V113H317Z"/>
+            <path id="waveLetters" fill-rule="evenodd" d="M8 120H46L48 185L66 120H99L100 185L118 120H157L115 240H71L72 185L56 240H14ZM166 120H222L237 240H196L195 221H166L160 240H121ZM175 193H194L192 150ZM226 120H266L271 196L294 120H335L289 240H242ZM341 120H427L419 149H375L371 165H412L405 192H364L360 210H407L399 240H310Z"/>
+            <g id="letters"><use href="#hell"/><use href="#waveLetters"/></g>
+          </defs>
+          <g transform="translate(22 16) skewX(-10)">
+            <g stroke-linejoin="round" fill="#100b24" stroke="#100b24">
+              <use href="#letters" y="12" stroke-width="14"/>
+              <use href="#letters" y="7" stroke-width="8" stroke="#22d2ce"/>
+              <use href="#letters" stroke-width="9"/>
+            </g>
+            <use href="#hell" fill="url(#warm)"/><use href="#waveLetters" fill="url(#hot)"/>
+            <path fill="#fff5da" d="M-23 23L32 20L19 26ZM-12 33L44 32L10 36ZM-3 90L38 85L12 91Z"/>
+            <path fill="#ff7051" d="M-24 154L51 150L42 157ZM-10 161L36 159L13 164ZM355 152L437 150L398 155Z"/>
+            <path fill="#150e26" d="M-3 48L42 45L0 51ZM222 72L245 70L222 74ZM321 16L370 13L358 17ZM4 208L77 199L4 211ZM388 201L364 204L388 203ZM192 230L231 226L211 230Z"/>
+          </g>
+        </svg>
+      </h1>
+      <h2 id="heading" hidden></h2>
+      <p id="subtitle">Überlebe drei Wellen am Ocean Drive.</p>
+      <button id="start" disabled><svg viewBox="0 0 24 24"><path d="M5 2L22 12L5 22Z"/></svg><span>Lädt …</span></button>
+    </section>
+    <div id="tools">
+      <button id="sound" aria-label="Ton ausschalten" title="Ton (M)">
+        <svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id="on" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path id="off" d="M16 9L22 15M22 9L16 15"/></svg>
+      </button>
+      <button id="full" aria-label="Vollbild" title="Vollbild (F)">
+        <svg viewBox="0 0 24 24"><path d="M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14"/></svg>
+      </button>
+    </div>
+    <footer>
+      <span class="touch">Links laufen · Rechts zielen &amp; feuern</span>
+      <span><kbd>WASD</kbd> Bewegen</span>
+      <span><svg viewBox="0 0 20 24"><rect x="3" y="1" width="14" height="22" rx="7"/><path d="M3 10H17M10 1V10"/><path fill="currentColor" d="M10 1Q3 1 3 10H10Z"/></svg>Zielen &amp; feuern</span>
+      <span><kbd>Leertaste</kbd> Dash</span>
+      <span><kbd>Esc</kbd> Pause</span>
+    </footer>
+  </main>
+  <noscript>Bitte aktiviere JavaScript zum Spielen.</noscript>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
