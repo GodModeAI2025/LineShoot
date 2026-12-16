@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Hellwave · LineShoot</title>
-  <meta name="description" content="Spiele Hellwave direkt im Browser. Überlebe drei Wellen am Ocean Drive und besiege Inferno.">
+  <meta name="description" content="Spiele Hellwave direkt im Browser. Kämpfe dich vom Ocean Drive durch die Neon Docks bis zum Solar Temple.">
   <link rel="icon" href="skull.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <link rel="preload" as="image" href="hellwave.png">
 </head>
 <body>
@@ -15,9 +15,12 @@
     <div id="vignette"></div>
     <div id="hit"></div>
     <div id="hand"><img src="pulse.png" alt="" draggable="false"><div id="flash"></div></div>
-    <div id="wavebox"><div class="label">Welle</div><b id="wave">01</b><i> / 03</i>
-      <div id="remaining"><img alt="Gegner übrig" src="skull.png"><span id="left">5</span></div>
+    <div id="mission">
+      <div class="label" id="level"></div>
+      <b id="location"></b>
+      <div id="goal"></div>
     </div>
+    <canvas id="radar" width="216" height="216" aria-label="Radar"></canvas>
     <div id="scorebox"><div class="label">Punkte</div><b id="score">000000</b></div>
     <div id="boss" hidden><div class="label">Inferno</div><div class="bar"><div id="bossHp"></div></div></div>
     <div id="status">
@@ -25,7 +28,9 @@
       <div class="bar"><div id="health"></div></div>
       <div id="dashbox"><strong>»</strong> Dash <div class="bar"><div id="dash"></div></div></div>
     </div>
-    <div id="aim"></div><div id="mark"></div>
+    <div id="beam"></div>
+    <div id="reticle"><div id="aim"></div><div id="mark"></div></div>
+    <div id="reward"></div><div id="hint"></div>
     <div id="direction" hidden></div>
     <div id="notice" role="status"></div>
     <button id="pause" class="touch" aria-label="Pause">Ⅱ</button>
@@ -60,8 +65,17 @@
         </svg>
       </h1>
       <h2 id="heading" hidden></h2>
-      <p id="subtitle">Überlebe drei Wellen am Ocean Drive.</p>
+      <p id="subtitle">Drei Level. Ein Weg durch die Hölle.</p>
+      <div id="chapters" hidden>
+        <label for="chapter">Level</label>
+        <select id="chapter" aria-label="Freigeschaltete Level"></select>
+      </div>
       <button id="start" disabled><svg viewBox="0 0 24 24"><path d="M5 2L22 12L5 22Z"/></svg><span>Lädt …</span></button>
+      <button id="home" hidden>Zum Hauptmenü</button>
+      <div id="settings" hidden>
+        <label>Steuerung <select id="mode"><option value="mouse">Mausblick</option><option value="free">Trackpad · freies Zielen</option></select></label>
+        <label>Empfindlichkeit <input aria-label="Empfindlichkeit" id="sense" type="range" min="25" max="200" value="90"></label>
+      </div>
     </section>
     <div id="tools">
       <button id="sound" aria-label="Ton ausschalten" title="Ton (M)">
@@ -74,12 +88,13 @@
     <footer>
       <span class="touch">Links laufen · Rechts zielen &amp; feuern</span>
       <span><kbd>WASD</kbd> Bewegen</span>
-      <span><svg viewBox="0 0 20 24"><rect x="3" y="1" width="14" height="22" rx="7"/><path d="M3 10H17M10 1V10"/><path fill="currentColor" d="M10 1Q3 1 3 10H10Z"/></svg>Zielen &amp; feuern</span>
-      <span><kbd>Leertaste</kbd> Dash</span>
+      <span><svg viewBox="0 0 20 24"><rect x="3" y="1" width="14" height="22" rx="7"/><path d="M3 10H17M10 1V10"/><path fill="currentColor" d="M10 1Q3 1 3 10H10Z"/></svg>Linksklick</span>
+      <span><kbd>Leertaste</kbd> Feuern</span>
+      <span><kbd>Shift</kbd> Dash</span>
       <span><kbd>Esc</kbd> Pause</span>
     </footer>
   </main>
   <noscript>Bitte aktiviere JavaScript zum Spielen.</noscript>
-  <script type="module" src="game.js"></script>
+  <script type="module" src="game.js?v=2"></script>
 </body>
 </html>

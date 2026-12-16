@@ -173,6 +173,124 @@ function street(scene, glow) {
   scene.add(batch)
 }
 
+function scenery(level, index) {
+  const group=new T.Group()
+  const boxes=[]
+  const navy=0x17122b, blue=0x2cfff9, gold=0xff9632, red=0xff2b64
+  function box(x,y,z,w,h,d,color,angle=0) {
+    const m=new T.Matrix4().makeRotationZ(angle)
+    boxes.push({m:m.scale(new T.Vector3(w,h,d)).setPosition(x,y,z),color})
+  }
+  for(const [i,[x,z,w,d,h]] of level.walls.entries()) {
+    const trim=index===2 ? gold : x<0 ? red : blue
+    box(x,h*.5,z,w,h,d,navy)
+    if(index===1) {
+      // Corrugated sides, bright frame and corner posts.
+      const color=x<0 ? 0x69284e : 0x143d67
+      for(let i=.18;i<w;i+=.3) box(x-w/2+i,h/2,z,.17,h-.34,d+.035,color)
+      for(let i=.18;i<d;i+=.3) box(x,h/2,z-d/2+i,w+.035,h-.34,.17,color)
+      for(const a of [-1,1]) for(const b of [-1,1])
+        box(x+a*w/2,h/2,z+b*d/2,.12,h,.12,color)
+      const map=paint(768,320,c=>{
+        c.fillStyle='#11142e'
+        c.fillRect(0,0,768,320)
+        const paint=c.createLinearGradient(0,0,0,320)
+        paint.addColorStop(0,x<0 ? '#933c77' : '#126293')
+        paint.addColorStop(1,x<0 ? '#412044' : '#171737')
+        c.fillStyle=paint
+        for(let j=0;j<768;j+=32) c.fillRect(j,0,27,320)
+        c.fillStyle='#f8eed3d9'
+        c.font='110px Impact, sans-serif'
+        c.fillText('BAY 0'+(i+1),52,185,472)
+        c.font='bold 20px monospace'
+        c.fillText('S U N S E T   •   C A R G O',58,219)
+        c.fillStyle='#171228'
+        c.fillRect(566,30,174,75)
+        c.fillStyle='#ffc45c'
+        for(let j=0;j<6;j++) {
+          const a=578+j*24
+          c.beginPath()
+          c.moveTo(a,91); c.lineTo(a+12,43); c.lineTo(a+24,43); c.lineTo(a+12,91); c.fill()
+        }
+      })
+      const panel=new T.MeshBasicMaterial({map})
+      for (const sign of [-1,1]) {
+        const face=new T.Mesh(new T.PlaneGeometry(Math.max(w,d)-.12,h-.45),panel)
+        face.rotation.y=(d>w ? Math.PI/2 : 0)+(sign<0 ? Math.PI : 0)
+        face.position.set(x+(d>w ? sign*(w/2+.04) : 0),h*.5,z+(w>d ? sign*(d/2+.04) : 0))
+        group.add(face)
+      }
+    } else {
+      for (let i=0;i<5;i++) box(x,h*.14+i*h*.17,z,w+.14,.12,d+.14,0x443253)
+      if(index===2) {
+        for(const a of [-1,1]) for(const b of [-1,1]) box(x+a*w/2,h/2,z+b*d/2,.095,h,.095,gold)
+        box(x,h+.22,z,3.4,.42,3.4,0x512243)
+        box(x,h+.46,z,3.4,.07,3.4,gold)
+      }
+    }
+    for(const y of [.15,h-.11]) box(x,y,z,w+.16,.085,d+.16,trim)
+  }
+  if(index===1) {
+    for(const side of [-1,1]) {
+      box(side*12,.1,0,4,.2,45,0x30224c)
+      for(let j=0;j<20;j++) {
+        const z=2.2*j-21
+        box(side*10.8,.64,z,.18,1.28,.18,navy)
+        box(side*10.8,1.24,z,.19,.15,.19,blue)
+      }
+      box(side*10.8,.76,0,.13,.1,44,blue)
+      for(let z of [-17,3,21]) {
+        const x=side*16
+        for(let i=0;i<10;i++) {
+          box(x,i*1.35,z,3,.18,.7,navy)
+          box(x,i*1.35+.65,z,3.2,.18,.65,0x653456,i%2 ? .46 : -.46)
+        }
+        for(const k of [-1,1]) box(x+k*1.5,7,z,.33,14,.9,navy)
+        box(x-side*4,13.4,z,17,.75,1,navy)
+        box(x-side*4,13.16,z,17,.09,1.05,red)
+        box(x,12.25,z,2.4,1.7,1.6,0x241938)
+        box(x,12.4,z,2.44,.68,1.67,0xffb560)
+        box(x-side*10.5,10.6,z,.055,5,.06,navy)
+        box(x-side*10.5,8,z,.45,.5,.5,gold)
+      }
+    }
+  }
+  if(index===2) {
+    for(const side of [-1,1]) {
+      for(let i=-5;i<=5;i++) {
+        const h=7+3*Math.sin(i*2.7)**2
+        box(side*13,h/2,i*4,3.5,h,3.6,0x300e31)
+        box(side*13,h,i*4,3.8,.16,3.8,gold)
+        box(side*11.2,h/2,i*4,.14,h,.11,0xfe3930)
+        box(i*2,.55,side*20.8,1.8,1.15,1,0x321331)
+        box(i*2,1.15,side*20.8,1.8,.09,1,gold)
+      }
+      for(const z of [-16,16]) {
+        box(side*8.7,6,z,1.2,12,1.2,navy)
+        box(side*8.7,6,z,.16,12,1.25,gold)
+        box(0,12,z,19,.8,1.6,navy)
+        box(0,11.6,z,19,.08,1.65,gold)
+      }
+    }
+    const eclipse=new T.Mesh(new T.CircleGeometry(8,80),new T.MeshBasicMaterial({color:0x240c27,fog:false}))
+    eclipse.position.set(0,8.75,-40)
+    group.add(eclipse)
+  }
+  if(index!==0) for(const side of [-1,1]) {
+    box(side*10.44,.24,0,.4,.48,40,navy)
+    box(side*10.44,.46,0,.43,.075,40,index===2 ? gold : blue)
+    box(0,.32,side*20,21,.64,.5,navy)
+    box(0,.64,side*20,21,.065,.51,index===2 ? gold : blue)
+  }
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),boxes.length)
+  boxes.forEach(({m,color},i)=>{
+    mesh.setMatrixAt(i,m)
+    mesh.setColorAt(i,new T.Color(color))
+  })
+  group.add(mesh)
+  return group
+}
+
 // The mirrored camera supplies a low-resolution reflection. Asphalt breaks it into streaks.
 function road(scene, reflection) {
   const grain = paint(512,512,c=>{
@@ -187,7 +305,7 @@ function road(scene, reflection) {
   grain.wrapS=grain.wrapT=T.RepeatWrapping
   grain.anisotropy=1
   const mesh = new T.Mesh(new T.PlaneGeometry(25,60),new T.ShaderMaterial({
-    uniforms:{mirror:{value:reflection.texture},noiseMap:{value:grain}},
+    uniforms:{stage:{value:0},mirror:{value:reflection.texture},noiseMap:{value:grain}},
     vertexShader:`
       varying vec4 clip;
       varying vec2 p;
@@ -198,6 +316,7 @@ function road(scene, reflection) {
       }`,
     fragmentShader:`
       uniform sampler2D mirror,noiseMap;
+      uniform float stage;
       varying vec4 clip;
       varying vec2 p;
       float noise(vec2 v){return texture2D(noiseMap,v).r;}
@@ -218,6 +337,18 @@ function road(scene, reflection) {
         color+=light*light*(.21+wet*.59+grit*.16);
         color+=vec3(.95,.49,.12)*center*(grit+.18);
         color+=vec3(.8,.61,.66)*lines*grit;
+        if(stage>.5) {
+          vec2 tile=abs(fract(p*.5)-.5);
+          float seam=smoothstep(.481,.499,max(tile.x,tile.y));
+          color=vec3(.047,.05,.106)+light*light*(.28+wet*.59)+grit*.08;
+          if(stage<1.5) {
+            color+=vec3(.04,.31,.4)*seam;
+            if(abs(x-8.85)<.33 && fract(p.y+p.x*.72)<.5) color+=vec3(.79,.48,.1);
+          } else {
+            float ring=abs(fract(length(p)/4.)-.5);
+            color+=vec3(.83,.115,.014)*(seam*.31+smoothstep(.475,.499,ring));
+          }
+        }
         gl_FragColor=vec4(color,1.);
       }`
   }))
@@ -234,8 +365,8 @@ export async function makeCoast(canvas) {
   const mirror = camera.clone()
   const reflection = new T.WebGLRenderTarget(1,1)
   const loader = new T.TextureLoader()
-  const [skyMap,skull] = await Promise.all(['bay.png','skull.png'].map(file=>loader.loadAsync(file)))
-  skyMap.colorSpace = skull.colorSpace = T.SRGBColorSpace
+  const [skyMap,skull,manta,inferno] = await Promise.all(['bay.png','skull.png','manta.png','inferno.png'].map(file=>loader.loadAsync(file)))
+  manta.colorSpace = inferno.colorSpace = skyMap.colorSpace = skull.colorSpace = T.SRGBColorSpace
   skyMap.wrapS = T.MirroredRepeatWrapping
   skyMap.repeat.set(2,Math.PI)
   skyMap.offset.y=.06-Math.PI/2
@@ -250,8 +381,22 @@ export async function makeCoast(canvas) {
     c.fillStyle=g
     c.fillRect(0,0,128,128)
   })
-  street(scene,glow)
+  const city=new T.Group()
+  street(city,glow)
+  scene.add(city)
+  const maps=[]
   const asphalt = road(scene,reflection)
+  function setLevel(index,level) {
+    city.visible=index===0
+    if (!maps[index]) {
+      maps[index]=scenery(level,index)
+      scene.add(maps[index])
+    }
+    maps.forEach((g,i)=>{g.visible=i===index})
+    sky.material.color.set([0xffffff,0x6595ff,0xff9342][index])
+    scene.fog.color.set([0xe14578,0x6043be,0xff4218][index])
+    asphalt.material.uniforms.stage.value=index
+  }
   function resize() {
     renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
     renderer.setSize(innerWidth,innerHeight,false)
@@ -259,11 +404,11 @@ export async function makeCoast(canvas) {
     camera.aspect=innerWidth/innerHeight
     camera.fov=65+Math.max(0,1-camera.aspect)*48
     camera.updateProjectionMatrix()
-    mirror.projectionMatrix.copy(camera.projectionMatrix)
   }
   resize()
   window.addEventListener('resize',resize)
   function render() {
+    mirror.projectionMatrix.copy(camera.projectionMatrix)
     sky.position.copy(camera.position)
     mirror.position.copy(camera.position)
     mirror.position.y*=-1
@@ -275,5 +420,5 @@ export async function makeCoast(canvas) {
     renderer.setRenderTarget(null)
     renderer.render(scene,camera)
   }
-  return {scene,camera,render,skull,glow}
+  return {scene,camera,render,setLevel,textures:{skull,manta,inferno},glow}
 }

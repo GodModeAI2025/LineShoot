@@ -4,7 +4,8 @@ import {execFile} from 'node:child_process'
 
 const mime = {html:'text/html; charset=utf-8', js:'text/javascript', css:'text/css', png:'image/png', txt:'text/plain'}
 const server = createServer(async (req, res) => {
-  const name = req.url === '/' ? 'index.html' : req.url.slice(1)
+  const path = req.url.split('?')[0]
+  const name = path === '/' ? 'index.html' : path.slice(1)
   const type = mime[name.split('.').pop()]
   if (type && /^[a-z0-9.-]+\.[a-z]+$/i.test(name) && ['GET', 'HEAD'].includes(req.method)) {
     try {

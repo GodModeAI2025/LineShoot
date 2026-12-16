@@ -2,20 +2,30 @@
 
 [**Jetzt im Browser spielen**](https://godmodeai2025.github.io/LineShoot/)
 
-Überlebe drei Wellen am Ocean Drive. Weiche den Feuerbällen aus und besiege Inferno. Der pinke Pfeil zeigt zum nächsten Gegner außerhalb deines Blickfelds. Nach jeder überstandenen Welle bekommst du bis zu 25 Lebenspunkte zurück.
+Starte mit **Linksklick oder Leertaste**. Halte die Taste für Dauerfeuer gedrückt. Das Fadenkreuz wird türkis, wenn du ein Ziel erfasst. Zum Ausweichen drückst du **Umschalt** zusammen mit einer Richtung.
 
-[![Die erste Welle am Ocean Drive](gameplay.png)](https://godmodeai2025.github.io/LineShoot/)
+[![Die erste Begegnung am Ocean Drive](gameplay.png)](https://godmodeai2025.github.io/LineShoot/)
+
+## Kampagne
+
+1. **Ocean Drive** · Besiege die sechs Gegner und laufe durch das leuchtende Portal.
+2. **Neon Docks** · Sammle die drei türkisfarbenen Energiekerne zwischen den Containern ein. Das Radar zeigt ihre Position. Gehe anschließend zum Portal.
+3. **Solar Temple** · Verlasse die Feuerkreise und besiege Inferno. Sobald der Schild erscheint, erledige zuerst die beiden Wächter.
+
+Weiße Punkte auf dem Radar zeigen Heilung an. Nach einer Niederlage kannst du das aktuelle Level wiederholen. Die höchste freigeschaltete Levelnummer bleibt im Browser gespeichert. Im Hauptmenü kannst du abgeschlossene Abschnitte erneut starten.
 
 ## Steuerung
 
 | Aktion | Tastatur und Maus |
 | --- | --- |
 | Bewegen | W A S D |
-| Zielen | Maus oder Pfeiltasten, mit linker Umschalttaste langsamer |
-| Feuern | Linke Maustaste oder E halten |
-| Dash | Leertaste |
-| Pause | Esc oder P |
+| Zielen | Maus oder Pfeiltasten, mit Q langsamer |
+| Feuern | Linksklick, Leertaste oder E halten |
+| Dash | Umschalt |
+| Pause und Einstellungen | Esc oder P |
 | Ton und Vollbild | M und F |
+
+**Am Mac** kannst du in der Pause unter „Steuerung“ den Modus „Trackpad · freies Zielen“ wählen. Klicke dann direkt auf Gegner. Am Fensterrand dreht sich die Ansicht. Dieser Modus greift auch, wenn der Browser die Maus nicht einfangen kann.
 
 Auf dem Touchscreen bewegst du dich durch Ziehen auf der linken Seite. Rechts halten und ziehen zum Feuern und Zielen. Die Taste » löst den Dash aus.
 
