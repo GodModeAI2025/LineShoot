@@ -1,4 +1,5 @@
-import {makeCoast} from './coast.js?v=2'
+import {makeCoast} from './coast.js?v=3'
+import {aimPulse} from './pulse.js'
 import * as T from './three.module.min.js'
 import {levels,gate,barriers,move,visible,waypoint,distance,trace,dashTime} from './arena.js?v=2'
 import {controls} from './input.js?v=2'
@@ -508,7 +509,7 @@ function drawRadar() {
   c.fill()
 }
 
-function hud(aim) {
+function hud(aim,dt) {
   $('hp').textContent=hp
   $('health').style.width=hp+'%'
   $('dash').style.width=(1-dash/dashTime)*100+'%'
@@ -523,15 +524,14 @@ function hud(aim) {
   $('flash').style.opacity=kick
   const stride=clamp(velocity.length()/7,0,1)
   const bob=Math.cos(2*walk)*.74*stride+Math.sin(2*time)*.23
-  const lean=Math.sin(walk)*1.25*stride+input.cursor.x*3
-  $('hand').style.transform='translate('+lean+'vh,'+(bob+kick*2.7)+'vh) rotate('+(kick*4+lean*.7)+'deg)'
+  const lean=Math.sin(walk)*1.25*stride
+  const muzzle=aimPulse(coast.pulse,input.cursor,camera.aspect,lean,bob,kick,dt)
   const beam=$('beam')
   beam.style.opacity=kick
   if(kick>0) {
-    const rect=$('flash').getBoundingClientRect()
-    const ax=rect.left+rect.width/2, ay=rect.top+rect.height/2
-    beam.style.left=ax+'px'
-    beam.style.top=ay+'px'
+    const ax=(muzzle.x+1)*innerWidth/2, ay=(1-muzzle.y)*innerHeight/2
+    $('flash').style.left=beam.style.left=ax+'px'
+    $('flash').style.top=beam.style.top=ay+'px'
     beam.style.width=Math.hypot(x-ax,y-ay)+'px'
     beam.style.transform='rotate('+Math.atan2(y-ay,x-ax)+'rad) scaleY('+(.3+kick)+')'
   }
@@ -604,7 +604,7 @@ function frame(now) {
     if(beat%2===0) tone(120,35,.18,.06)
     beat++
   }
-  hud(aim)
+  hud(aim,dt)
   render()
   animation=requestAnimationFrame(frame)
 }

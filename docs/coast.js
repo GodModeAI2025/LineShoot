@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js'
+import {makePulse} from './pulse.js'
 
 function paint(width, height, draw) {
   const canvas = document.createElement('canvas')
@@ -359,6 +360,7 @@ function road(scene, reflection) {
 
 export async function makeCoast(canvas) {
   const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:false})
+  const pulse=makePulse()
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(65,1,.05,200)
   camera.rotation.order='YXZ'
@@ -419,6 +421,10 @@ export async function makeCoast(canvas) {
     asphalt.visible=true
     renderer.setRenderTarget(null)
     renderer.render(scene,camera)
+    renderer.autoClear=false
+    renderer.clearDepth()
+    renderer.render(pulse.scene,pulse.camera)
+    renderer.autoClear=true
   }
-  return {scene,camera,render,setLevel,textures:{skull,manta,inferno},glow}
+  return {scene,camera,render,setLevel,textures:{skull,manta,inferno},glow,pulse}
 }

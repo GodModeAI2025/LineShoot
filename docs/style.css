@@ -88,9 +88,7 @@ b {font-weight:normal}
 #dashbox {display:flex;align-items:center;gap:.5em}
 #dashbox strong {font:900 1.85em/1 Arial;color:var(--aqua);margin-top:-.15em}
 #dashbox .bar {height:.45em;flex:1}
-#hand {position:absolute;left:53%;bottom:-4vh;width:min(64vh,47vw);will-change:transform}
-#hand img {display:block;width:100%}
-#flash {position:absolute;top:10%;left:5%;width:48%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#fff 9%,#66fffe 21%,#10eddc66 42%,transparent);mix-blend-mode:screen;opacity:0}
+#flash {position:absolute;width:min(37vh,38vw);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#fff 9%,#66fffe 21%,#10eddc66 42%,transparent);mix-blend-mode:screen;filter:drop-shadow(0 0 15px #00c8ff);opacity:0}
 #aim,#mark {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:4px;height:4px;background:white;filter:drop-shadow(0px 1px 2px #0c061e)}
 #mark {background:none;transform:translate(-50%,-50%) rotate(45deg) scale(1.45);opacity:0;color:var(--aqua)}
 #aim:before,#aim:after,#mark:before,#mark:after {content:"";position:absolute;left:-12px;top:1px;width:28px;height:2px;background:linear-gradient(90deg,currentColor 27%,transparent 27% 73%,currentColor 73%)}
@@ -117,10 +115,8 @@ b {font-weight:normal}
   button.touch {pointer-events:auto;position:absolute;border:1px solid #fff9;border-radius:50%;background:#100c2199;width:44px;height:44px;font:bold 20px Arial}
   #pause {right:var(--pad);top:calc(var(--pad) + max(48px,8vh))}
   #boost {right:var(--pad);bottom:var(--pad);font-size:30px;color:var(--aqua)}
-  #hand {bottom:-2vh}
 }
 @media (pointer:coarse) and (orientation:portrait) {
-  #hand {left:42%;width:68vw}
   #boost {bottom:22vh}
 }
 #mission {position:absolute;left:var(--pad);top:var(--pad);font-size:clamp(23px,3vw,60px);text-transform:uppercase;transform:skew(-7deg);line-height:1}
@@ -135,8 +131,6 @@ b {font-weight:normal}
 #reticle {position:absolute;left:50%;top:50%}
 .ready #aim {color:var(--aqua);background:var(--aqua);filter:drop-shadow(0 1px 2px #060327) drop-shadow(0 0 3px #14ada9)}
 #beam {position:absolute;height:4px;margin-top:-2px;transform-origin:0 50%;background:#fafaff;box-shadow:0 0 4px 2px #10ffff,0 0 14px 5px #00e9ffad;opacity:0}
-#flash {width:63%;filter:drop-shadow(0 0 15px #00c8ff)}
-#hand {transform-origin:80% 95%}
 #home {display:block;margin:3.3vh 0 0;background:none;text-decoration:underline;text-underline-offset:4px;padding:.3em 0;font-weight:bold}
 #settings,#chapters {font:bold clamp(14px,1.12vw,22px) Arial,sans-serif}
 #chapters {margin:-1vh 0 2.8vh}

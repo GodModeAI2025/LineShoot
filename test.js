@@ -1,8 +1,25 @@
 import test from 'node:test'
 import {controls} from './docs/input.js'
+import {makePulse,aimPulse} from './docs/pulse.js'
 import assert from 'node:assert/strict'
 import {Vector3 as V} from './docs/three.module.min.js'
 import {levels,barriers,move,trace,waypoint,visible,gate} from './docs/arena.js'
+
+test('Projected model axis passes through the reticle during free aim, movement and recoil',()=>{
+  const pulse=makePulse()
+  for(const aspect of [16/9,4/3,21/9,9/19]) {
+    for(const x of [-1,-.5,0,.2,.6,1]) for(const y of [-1,-.66,0,.5,1]) {
+      for(const dt of [0,1/60]) {
+        const tip=aimPulse(pulse,{x,y},aspect,1.25,-.74,dt ? 1 : 0,dt)
+        const rear=pulse.rig.position.clone().project(pulse.camera)
+        const dx=tip.x-rear.x, dy=tip.y-rear.y
+        assert.ok(Math.abs(dx*(y-tip.y)-dy*(x-tip.x))<1e-8)
+        assert.ok(dx*(x-tip.x)+dy*(y-tip.y)>0)
+        assert.ok(Math.abs(tip.x)<=1 && Math.abs(tip.y)<=1)
+      }
+    }
+  }
+})
 
 test('Nearest face receives the shot, cover absorbs it, and shots never go backwards',()=>{
   const front=new V(0,0,-1)
